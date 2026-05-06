@@ -5,4 +5,5 @@ __pycache__/
 *.pyc
 data/*.db
 data/*.db-journal
+logs/
 .DS_Store
