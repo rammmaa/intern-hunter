@@ -27,6 +27,7 @@ SEARCH_KEYWORDS = [
 # Hard-exclude는 정규식 기반. 매칭되면 즉시 drop.
 # '우대'와 '필수'를 구분하려고 시도 — 박사/석사는 '필수' 또는 '이상'일 때만.
 HARD_EXCLUDE_PATTERNS = [
+    # 경력 N년 이상 (영문/숫자/한국어)
     r"경력\s*[5-9]\s*년\s*이상",
     r"경력\s*1[0-9]\s*년\s*이상",
     r"[5-9]\s*년\s*이상의?\s*경력",
@@ -34,9 +35,16 @@ HARD_EXCLUDE_PATTERNS = [
     r"[5-9]\+?\s*years?\b",
     r"1[0-9]\+?\s*years?\b",
     r"minimum\s+[5-9]\s+years",
+    # 학위 요구
     r"석사\s*(이상|학위)\s*필수",
     r"박사\s*(이상|학위)?\s*(필수|급)",
     r"phd\s+(required|필수)",
+    # 대학원생만 (Research Intern 등) — 학부생 안 받음
+    r"대학원\s*석박사",
+    r"석박사\s*(과정|수료생|휴학생)",
+    r"석박사과정",
+    r"phd\s+(student|candidate)",
+    r"graduate\s+student\s+(only|required)",
 ]
 
 # 그룹 = 가중치 dict + 그룹 cap.
