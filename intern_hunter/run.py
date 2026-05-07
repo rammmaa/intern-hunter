@@ -73,14 +73,17 @@ def collect() -> list[dict]:
 
 
 def _route(s, enriched: bool) -> str:
-    """Decide primary channel. role + negative 의 합으로 부적합 여부 판단."""
+    """Decide primary channel. role + negative 의 합으로 부적합 여부 판단.
+
+    Grad-only 같은 eligibility 패널티(-6)는 fit이 충분히 강하면 BEST에서 살린다 —
+    fit이 명시 임계값을 넘는 경우 eligibility >= -8까지 허용.
+    """
     if s.hard_excluded:
         return "drop"
-    # role보다 negative가 크게 깎이면 (반-개발 시그널이 더 강하면) drop.
     if s.role + s.negative < 3:
         return "drop"
     threshold = BEST_FIT_THRESHOLD_ENRICHED if enriched else BEST_FIT_THRESHOLD_RAW
-    if s.fit >= threshold and s.eligibility >= 0:
+    if s.fit >= threshold and s.eligibility >= -8:
         return "best"
     if s.role >= MIN_ROLE_TO_NOTIFY and s.eligibility >= 0:
         return "general"

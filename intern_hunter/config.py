@@ -35,17 +35,22 @@ HARD_EXCLUDE_PATTERNS = [
     r"[5-9]\+?\s*years?\b",
     r"1[0-9]\+?\s*years?\b",
     r"minimum\s+[5-9]\s+years",
-    # 학위 요구
+    # 학위 강한 요구
     r"석사\s*(이상|학위)\s*필수",
     r"박사\s*(이상|학위)?\s*(필수|급)",
     r"phd\s+(required|필수)",
-    # 대학원생만 (Research Intern 등) — 학부생 안 받음
+]
+
+# 학부생이 가기 어려운 시그널 — drop 대신 큰 negative.
+# 핏(fit)이 충분히 강하면 BEST에 남을 수 있음.
+GRAD_ONLY_PATTERNS = [
     r"대학원\s*석박사",
     r"석박사\s*(과정|수료생|휴학생)",
     r"석박사과정",
     r"phd\s+(student|candidate)",
     r"graduate\s+student\s+(only|required)",
 ]
+GRAD_ONLY_PENALTY = -6
 
 # 그룹 = 가중치 dict + 그룹 cap.
 # 같은 그룹 내 매칭 합이 cap을 넘으면 cap에서 멈춤 (한 분야 키워드 폭발 방지).

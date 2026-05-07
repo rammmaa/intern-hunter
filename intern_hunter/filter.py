@@ -4,6 +4,7 @@ import re
 from dataclasses import dataclass, field
 from .config import (
     HARD_EXCLUDE_PATTERNS, HARD_EXCLUDE_SCORE,
+    GRAD_ONLY_PATTERNS, GRAD_ONLY_PENALTY,
     ROLE_GROUPS, FIT_GROUPS, ELIGIBILITY_KEYWORDS, ELIGIBILITY_NEGATIVE_PATTERNS,
     NEGATIVE_KEYWORDS, WATCHLIST_COMPANIES,
 )
@@ -38,6 +39,7 @@ def _compile_dict(d: dict[str, int]) -> list[tuple[str, re.Pattern, int]]:
 
 
 _HARD_EXCLUDE = [re.compile(p, re.I) for p in HARD_EXCLUDE_PATTERNS]
+_GRAD_ONLY = [re.compile(p, re.I) for p in GRAD_ONLY_PATTERNS]
 
 _ROLE_GROUPS_COMPILED = {
     name: {"cap": g["cap"], "kws": _compile_dict(g["keywords"])}
@@ -152,6 +154,11 @@ def evaluate(title: str, body: str) -> JobScore:
     if title_penalty:
         s.eligibility += title_penalty
         s.reasons.append(f"{title_penalty} {title_reason}")
+    for pat in _GRAD_ONLY:
+        if pat.search(text):
+            s.eligibility += GRAD_ONLY_PENALTY
+            s.reasons.append(f"{GRAD_ONLY_PENALTY} grad-only: {pat.pattern}")
+            break  # 한 번만 깎고 종료
     s.negative = _score_flat(text, _NEGATIVE_COMPILED, s.reasons)
     return s
 
