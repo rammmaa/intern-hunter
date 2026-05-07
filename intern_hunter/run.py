@@ -1,13 +1,17 @@
 import logging
 import time
+from datetime import datetime, timezone
+
 from .config import (
-    SEARCH_KEYWORDS, MIN_SCORE_TO_NOTIFY, HARD_EXCLUDE_SCORE,
-    BEST_FIT_THRESHOLD,
+    SEARCH_KEYWORDS,
+    ENRICH_ELIGIBILITY_MIN, ENRICH_ROLE_MIN,
+    MIN_ROLE_TO_NOTIFY, NEGATIVE_FLOOR,
+    BEST_FIT_THRESHOLD_ENRICHED, BEST_FIT_THRESHOLD_RAW,
 )
-from .storage import init_db, upsert_job
-from .filter import score_job, haram_fit, is_watchlist
+from .storage import init_db, save_job, get_job
+from .filter import evaluate, is_watchlist
 from .notify import send
-from .sources import wanted, saramin, jobkorea
+from .sources import wanted, saramin, jobkorea, _detail
 
 log = logging.getLogger(__name__)
 
@@ -52,6 +56,37 @@ def collect() -> list[dict]:
     return jobs
 
 
+def _route(s, enriched: bool) -> str:
+    """Decide primary channel. role + negative 의 합으로 부적합 여부 판단."""
+    if s.hard_excluded:
+        return "drop"
+    # role보다 negative가 크게 깎이면 (반-개발 시그널이 더 강하면) drop.
+    if s.role + s.negative < 3:
+        return "drop"
+    threshold = BEST_FIT_THRESHOLD_ENRICHED if enriched else BEST_FIT_THRESHOLD_RAW
+    if s.fit >= threshold and s.eligibility >= 0:
+        return "best"
+    if s.role >= MIN_ROLE_TO_NOTIFY and s.eligibility >= 0:
+        return "general"
+    return "drop"
+
+
+def _fill_score_fields(job: dict, s, route: str, body_status: str) -> None:
+    job["score"] = s.role + s.eligibility + s.negative
+    job["why_matched"] = "; ".join(s.reasons[:30])
+    job["fit_score"] = s.fit
+    job["role_score"] = s.role
+    job["eligibility_score"] = s.eligibility
+    job["negative_score"] = s.negative
+    job["route"] = route
+    job["body_status"] = body_status
+    job["body_enriched_at"] = (
+        datetime.now(timezone.utc).isoformat()
+        if body_status == "enriched"
+        else None
+    )
+
+
 def main():
     logging.basicConfig(
         level=logging.INFO,
@@ -62,40 +97,85 @@ def main():
     log.info("collected %d jobs across sources", len(jobs))
 
     new_count = 0
-    counts = {"best": 0, "general": 0, "watchlist": 0}
-    for job in jobs:
-        score, reasons = score_job(job["title"], job["raw_text"])
-        job["score"] = score
-        job["why_matched"] = "; ".join(reasons)
+    enriched_count = 0
+    counts = {"best": 0, "general": 0, "watchlist": 0, "drop": 0}
 
-        if score == HARD_EXCLUDE_SCORE:
+    for job in jobs:
+        existing = get_job(job["source"], job["source_id"])
+        body_status = "raw"
+        enriched = False
+
+        # 이미 enriched 된 공고는 DB의 raw_text를 재사용 (재요청 안 함)
+        if existing and existing["body_status"] == "enriched" and existing["raw_text"]:
+            job["raw_text"] = existing["raw_text"]
+            body_status = "enriched"
+            enriched = True
+
+        s = evaluate(job["title"], job["raw_text"])
+        on_watchlist = is_watchlist(job.get("company", ""))
+
+        if s.hard_excluded:
+            _fill_score_fields(job, s, "drop", body_status)
+            save_job(job)
+            counts["drop"] += 1
             continue
 
-        is_new = upsert_job(job)
+        promising = (
+            on_watchlist
+            or s.eligibility >= ENRICH_ELIGIBILITY_MIN
+            or s.role >= ENRICH_ROLE_MIN
+        )
+
+        if not enriched and promising and _detail.supports(job["source"]):
+            extra = _detail.fetch(job["source"], job["source_id"])
+            if extra:
+                job["raw_text"] = (job.get("raw_text", "") + "\n" + extra).strip()
+                s = evaluate(job["title"], job["raw_text"])
+                body_status = "enriched"
+                enriched = True
+                enriched_count += 1
+                time.sleep(1.5)
+            else:
+                body_status = "fetch_failed"
+
+        if s.hard_excluded:
+            _fill_score_fields(job, s, "drop", body_status)
+            save_job(job)
+            counts["drop"] += 1
+            continue
+
+        route = _route(s, enriched)
+        _fill_score_fields(job, s, route, body_status)
+
+        is_new = save_job(job)
         if not is_new:
             continue
+
         new_count += 1
 
-        fit, fit_matched = haram_fit(job["title"], job["raw_text"])
-
-        # 라우팅: watchlist는 점수와 별개로 항상 보냄.
-        # 일반 점수가 임계치 이하면 best/general 알림은 건너뜀.
-        if is_watchlist(job.get("company", "")):
-            send(job, reasons, channel="watchlist", fit=fit, fit_matched=fit_matched)
+        if on_watchlist:
+            send(
+                job, s.reasons, channel="watchlist",
+                fit=s.fit, fit_matched=s.fit_matched,
+            )
             counts["watchlist"] += 1
             time.sleep(0.5)
 
-        if score < MIN_SCORE_TO_NOTIFY:
+        if route == "drop":
+            counts["drop"] += 1
             continue
 
-        channel = "best" if fit >= BEST_FIT_THRESHOLD else "general"
-        send(job, reasons, channel=channel, fit=fit, fit_matched=fit_matched)
-        counts[channel] += 1
+        send(
+            job, s.reasons, channel=route,
+            fit=s.fit, fit_matched=s.fit_matched,
+        )
+        counts[route] += 1
         time.sleep(0.5)
 
     log.info(
-        "done: new=%d best=%d general=%d watchlist=%d",
-        new_count, counts["best"], counts["general"], counts["watchlist"],
+        "done: new=%d enriched=%d best=%d general=%d watchlist=%d drop=%d",
+        new_count, enriched_count,
+        counts["best"], counts["general"], counts["watchlist"], counts["drop"],
     )
 
 
