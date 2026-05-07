@@ -107,3 +107,56 @@ HARD_EXCLUDE = [
 
 # 알림 보낼 최소 점수
 MIN_SCORE_TO_NOTIFY = 5
+
+# Haram-fit (이력서 매칭) 가중치. 일반 점수와 별개로 추가 계산되며,
+# 채널 분기에 사용됨 (BEST 채널 vs GENERAL 채널).
+# 키워드는 lowercase. substring 매칭 (한국어는 단어 경계 의미 약하므로).
+HARAM_FIT_KEYWORDS = {
+    # Tier S: 이력서 핵심 강점
+    "kafka": 8, "flink": 8, "spark": 7, "airflow": 7,
+    "clickhouse": 6, "duckdb": 5, "hadoop": 5,
+    "데이터 엔지니어": 10, "data engineer": 10,
+    "스트리밍": 6, "streaming": 6, "파이프라인": 5, "pipeline": 5,
+    "etl": 6, "elt": 5,
+    # Tier A: 이력서 명시 기술
+    "python": 4, "c++": 4, "sql": 3,
+    "docker": 4, "aws": 4, "terraform": 4,
+    "grafana": 3, "prometheus": 3,
+    "react": 3, "next.js": 3, "electron": 2, "flutter": 2,
+    "ros 2": 6, "ros2": 6, "opencv": 4, "yolo": 4,
+    "컴퓨터비전": 4, "computer vision": 4,
+    "로보틱스": 5, "robotics": 5,
+    "llm": 4, "rag": 3,
+    "analytics": 3, "대시보드": 3, "dashboard": 3,
+    # Tier B: 백엔드 인접
+    "백엔드": 3, "backend": 3,
+    # 인턴/재학생/전환형 시그널
+    "인턴": 2, "intern": 2,
+    "재학생": 4, "학부생": 4,
+    "채용연계": 2, "전환형": 2,
+    # Negative: 이력서에 없는 영역
+    "swift": -3, "ios": -3, "objective-c": -3,
+    "unity": -3, "unreal": -3,
+    "석사": -3, "박사": -5,
+}
+
+# Haram-fit 점수가 이 이상이면 BEST 채널, 그 미만이면 GENERAL 채널
+BEST_FIT_THRESHOLD = 12
+
+# 회사명에 하나라도 포함되면 WATCHLIST 채널로도 알림 (점수 무관)
+WATCHLIST_COMPANIES = [
+    "토스", "toss",
+    "당근", "karrot", "daangn",
+    "카카오", "kakao",
+    "네이버", "naver",
+    "쿠팡", "coupang",
+    "라인", " line ",
+    "배달의민족", "우아한형제들",
+    "하이퍼커넥트",
+    "센드버드", "sendbird",
+    "두나무", "dunamu", "업비트",
+    "뱅크샐러드",
+    "리디", "ridi",
+    "야놀자",
+    "스캐터랩", "scatter lab",
+]

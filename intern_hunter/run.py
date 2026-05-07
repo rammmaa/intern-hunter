@@ -1,8 +1,11 @@
 import logging
 import time
-from .config import SEARCH_KEYWORDS, MIN_SCORE_TO_NOTIFY, HARD_EXCLUDE_SCORE
+from .config import (
+    SEARCH_KEYWORDS, MIN_SCORE_TO_NOTIFY, HARD_EXCLUDE_SCORE,
+    BEST_FIT_THRESHOLD,
+)
 from .storage import init_db, upsert_job
-from .filter import score_job
+from .filter import score_job, haram_fit, is_watchlist
 from .notify import send
 from .sources import wanted, saramin, jobkorea
 
@@ -59,7 +62,7 @@ def main():
     log.info("collected %d jobs across sources", len(jobs))
 
     new_count = 0
-    notified_count = 0
+    counts = {"best": 0, "general": 0, "watchlist": 0}
     for job in jobs:
         score, reasons = score_job(job["title"], job["raw_text"])
         job["score"] = score
@@ -73,12 +76,27 @@ def main():
             continue
         new_count += 1
 
-        if score >= MIN_SCORE_TO_NOTIFY:
-            send(job, reasons)
-            notified_count += 1
+        fit, fit_matched = haram_fit(job["title"], job["raw_text"])
+
+        # 라우팅: watchlist는 점수와 별개로 항상 보냄.
+        # 일반 점수가 임계치 이하면 best/general 알림은 건너뜀.
+        if is_watchlist(job.get("company", "")):
+            send(job, reasons, channel="watchlist", fit=fit, fit_matched=fit_matched)
+            counts["watchlist"] += 1
             time.sleep(0.5)
 
-    log.info("done: new=%d notified=%d", new_count, notified_count)
+        if score < MIN_SCORE_TO_NOTIFY:
+            continue
+
+        channel = "best" if fit >= BEST_FIT_THRESHOLD else "general"
+        send(job, reasons, channel=channel, fit=fit, fit_matched=fit_matched)
+        counts[channel] += 1
+        time.sleep(0.5)
+
+    log.info(
+        "done: new=%d best=%d general=%d watchlist=%d",
+        new_count, counts["best"], counts["general"], counts["watchlist"],
+    )
 
 
 if __name__ == "__main__":
