@@ -11,7 +11,7 @@ from .config import (
 from .storage import init_db, save_job, get_job
 from .filter import evaluate, is_watchlist
 from .notify import send
-from .sources import wanted, saramin, jobkorea, _detail
+from .sources import wanted, saramin, jobkorea, greeting, greenhouse, _detail
 
 log = logging.getLogger(__name__)
 
@@ -52,6 +52,22 @@ def collect() -> list[dict]:
             add(jobkorea.normalize(li))
     except Exception as e:
         log.exception("[jobkorea] failed: %s", e)
+
+    try:
+        log.info("[greeting] fetching configured careers pages")
+        for raw, meta in greeting.search():
+            add(greeting.normalize(raw, meta))
+        time.sleep(1)
+    except Exception as e:
+        log.exception("[greeting] failed: %s", e)
+
+    try:
+        log.info("[greenhouse] fetching configured boards")
+        for raw, meta in greenhouse.search():
+            add(greenhouse.normalize(raw, meta))
+        time.sleep(1)
+    except Exception as e:
+        log.exception("[greenhouse] failed: %s", e)
 
     return jobs
 
@@ -104,6 +120,11 @@ def main():
         existing = get_job(job["source"], job["source_id"])
         body_status = "raw"
         enriched = False
+
+        # 소스가 list 자체에 본문 포함하면 (greenhouse 등) 이미 enriched 취급
+        if job.pop("_already_enriched", False):
+            body_status = "enriched"
+            enriched = True
 
         # 이미 enriched 된 공고는 DB의 raw_text를 재사용 (재요청 안 함)
         if existing and existing["body_status"] == "enriched" and existing["raw_text"]:

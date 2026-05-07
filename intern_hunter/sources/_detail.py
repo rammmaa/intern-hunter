@@ -79,14 +79,21 @@ _FETCHERS = {
     "jobkorea": fetch_jobkorea,
 }
 
-SUPPORTED_SOURCES = {"wanted", "saramin"}
-
 
 def supports(source: str) -> bool:
-    return source in SUPPORTED_SOURCES
+    if source in _FETCHERS and source != "jobkorea":
+        return True
+    if source.startswith("greeting:"):
+        return True
+    # greenhouse: list 결과에 본문 포함 — 별도 detail fetch 필요 없음
+    return False
 
 
 def fetch(source: str, source_id: str) -> str:
+    if source.startswith("greeting:"):
+        from . import greeting
+        subdomain = source.split(":", 1)[1]
+        return greeting.fetch_detail(subdomain, source_id)
     fn = _FETCHERS.get(source)
     if not fn:
         return ""
