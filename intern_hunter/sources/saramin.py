@@ -1,9 +1,12 @@
 """Saramin search via HTML parsing. No official API. Keep volume low."""
+import logging
 import re
+import time
 import requests
 from bs4 import BeautifulSoup
 from typing import Iterator
-from urllib.parse import quote
+
+log = logging.getLogger(__name__)
 
 SEARCH_URL = "https://www.saramin.co.kr/zf_user/search/recruit"
 HEADERS = {
@@ -14,6 +17,27 @@ HEADERS = {
 }
 
 
+def _get_with_backoff(params: dict) -> str | None:
+    for attempt in range(2):
+        try:
+            r = requests.get(SEARCH_URL, params=params, headers=HEADERS, timeout=15)
+            if r.status_code in (429, 503) and attempt == 0:
+                wait = float(r.headers.get("Retry-After", "5"))
+                log.warning("[saramin] %d, retrying after %.1fs", r.status_code, wait)
+                time.sleep(min(wait, 30))
+                continue
+            r.raise_for_status()
+            return r.text
+        except requests.RequestException as e:
+            if attempt == 0:
+                log.warning("[saramin] %s, retrying once", e)
+                time.sleep(3)
+                continue
+            log.error("[saramin] failed: %s", e)
+            return None
+    return None
+
+
 def search(keyword: str, limit: int = 30) -> Iterator[dict]:
     params = {
         "searchType": "search",
@@ -21,14 +45,10 @@ def search(keyword: str, limit: int = 30) -> Iterator[dict]:
         "recruitPage": 1,
         "recruitPageCount": limit,
     }
-    try:
-        r = requests.get(SEARCH_URL, params=params, headers=HEADERS, timeout=15)
-        r.raise_for_status()
-    except requests.RequestException as e:
-        print(f"[saramin] request failed for '{keyword}': {e}")
+    html = _get_with_backoff(params)
+    if not html:
         return
-
-    soup = BeautifulSoup(r.text, "html.parser")
+    soup = BeautifulSoup(html, "html.parser")
     for item in soup.select(".item_recruit"):
         yield item
 
