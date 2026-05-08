@@ -261,53 +261,83 @@ ELIGIBILITY_NEGATIVE_PATTERNS = [
 ]
 
 # 비-개발 직무 감점. 본문 fetch 후 회사 소개에서 흔히 매칭되어 폭발하지 않도록
-# 가중치를 약하게 하고, 라우팅에서 role - negative 균형으로 판단.
-NEGATIVE_KEYWORDS = {
-    "ko:마케팅": -3,
-    "en:marketing": -3,
-    "ko:콘텐츠 기획": -3,
-    "ko:영상 제작": -3,
-    "ko:크리에이터": -3,
-    "ko:광고": -2,
-    "ko:영업": -3,
-    "ko:세일즈": -3,
-    "en:sales": -3,
-    "ko:컨설턴트": -3,
-    "ko:기획자": -2,
-    "ko:총무": -3,
-    "ko:인사": -2,
-    "ko:재무": -2,
-    "ko:회계": -2,
-    "ko:사무": -2,
-    "ko:디자이너": -2,
-    "en:designer": -2,
-    "ko:퍼포먼스": -2,
-    "ko:번역": -2,
-    "ko:크루": -2,
-    "ko:체험형": -5,
-    "ko:공공기관": -2,
-    "ko:senior": -2,
-    "ko:시니어": -2,
-    "ko:리드": -2,
-    # 이력서에 없는 영역
-    "en:swift": -3,
-    "en:ios": -3,
-    "en:objective-c": -3,
-    "en:unity": -3,
-    "en:unreal": -3,
-    "en:java": -4,
-    "ko:자바": -4,
-    "en:spring": -3,
-    "en:spring boot": -3,
+# 그룹 cap (음수 floor) 으로 묶음. role 그룹과 비슷한 구조.
+NEGATIVE_GROUPS = {
+    "non_dev_roles": {
+        # 비-개발 직무가 본문 여기저기 박혀도 floor=-6 까지만.
+        "floor": -6,
+        "keywords": {
+            "ko:마케팅": -3,
+            "en:marketing": -3,
+            "ko:콘텐츠 기획": -3,
+            "ko:영상 제작": -3,
+            "ko:크리에이터": -3,
+            "ko:광고": -2,
+            "ko:영업": -3,
+            "ko:세일즈": -3,
+            "en:sales": -3,
+            "ko:컨설턴트": -3,
+            "ko:기획자": -2,
+            "ko:총무": -3,
+            "ko:인사": -2,
+            "ko:재무": -2,
+            "ko:회계": -2,
+            "ko:사무": -2,
+            "ko:디자이너": -2,
+            "en:designer": -2,
+            "ko:퍼포먼스": -2,
+            "ko:번역": -2,
+            "ko:크루": -2,
+            "ko:공공기관": -2,
+        },
+    },
+    "seniority": {
+        # senior/lead 는 인턴 공고에서 강한 시그널이라 약간 빡세게.
+        "floor": -4,
+        "keywords": {
+            "ko:senior": -2,
+            "ko:시니어": -2,
+            "ko:리드": -2,
+        },
+    },
+    "off_stack": {
+        # 이력서에 없는 스택. 자바/Spring 백엔드 직무도 있어서 약하게.
+        # floor=-4 로 한 분야 도배되어도 -4까지만.
+        "floor": -4,
+        "keywords": {
+            "en:swift": -2,
+            "en:ios": -2,
+            "en:objective-c": -2,
+            "en:unity": -2,
+            "en:unreal": -2,
+            "en:java": -2,
+            "ko:자바": -2,
+            "en:spring": -1,
+            "en:spring boot": -1,
+        },
+    },
+    "experiential": {
+        # 체험형 인턴은 거의 항상 우리 타겟 아님. 단발 강한 패널티.
+        "floor": -5,
+        "keywords": {
+            "ko:체험형": -5,
+        },
+    },
 }
 
 # ---------------------------------------------------------------------------
 # 라우팅 임계값 (v2)
 # ---------------------------------------------------------------------------
 
+# 본문 fetch 가 실패한 공고는 N일 동안 재시도 안 함 — 영구 깨진 URL 매 실행마다
+# 두드리지 않도록.
+FETCH_FAILED_BACKOFF_DAYS = 7
+
 # Prefilter: 본문 보강 후보로 통과할 최소 조건.
 # eligibility >= ENRICH_ELIGIBILITY_MIN 이거나 role >= ENRICH_ROLE_MIN 이면 통과.
-ENRICH_ELIGIBILITY_MIN = 2
+# eligibility 는 1로 낮춤 — Saramin list raw_text 가 빈약해서 "인턴" 한 번만
+# 떠도 detail fetch 후보로 넣는다. enrich 실패해도 list 점수만으로 라우팅됨.
+ENRICH_ELIGIBILITY_MIN = 1
 ENRICH_ROLE_MIN = 2
 
 # 알림 임계값

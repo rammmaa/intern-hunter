@@ -6,7 +6,7 @@ from .config import (
     HARD_EXCLUDE_PATTERNS, HARD_EXCLUDE_SCORE,
     GRAD_ONLY_PATTERNS, GRAD_ONLY_PENALTY,
     ROLE_GROUPS, FIT_GROUPS, ELIGIBILITY_KEYWORDS, ELIGIBILITY_NEGATIVE_PATTERNS,
-    NEGATIVE_KEYWORDS, WATCHLIST_COMPANIES,
+    NEGATIVE_GROUPS, WATCHLIST_COMPANIES,
 )
 
 
@@ -54,7 +54,10 @@ _ELIGIBILITY_NEG = [
     (re.compile(p, re.I), w, conflict)
     for p, w, conflict in ELIGIBILITY_NEGATIVE_PATTERNS
 ]
-_NEGATIVE_COMPILED = _compile_dict(NEGATIVE_KEYWORDS)
+_NEGATIVE_GROUPS_COMPILED = {
+    name: {"floor": g["floor"], "kws": _compile_dict(g["keywords"])}
+    for name, g in NEGATIVE_GROUPS.items()
+}
 
 
 # ---------------------------------------------------------------------------
@@ -103,6 +106,29 @@ def _score_flat(text: str, kws: list[tuple[str, re.Pattern, int]],
             total += w
             sign = "+" if w > 0 else ""
             reasons.append(f"{sign}{w} {key.split(':',1)[1]}")
+    return total
+
+
+def _score_negative_groups(text: str, groups: dict, reasons: list[str]) -> int:
+    """음수 그룹 점수. 그룹별 floor 까지만 깎임 (회사 소개 본문 폭발 방지)."""
+    total = 0
+    for name, g in groups.items():
+        group_total = 0
+        floor = g["floor"]  # 음수
+        for key, pat, w in g["kws"]:
+            if not pat.search(text):
+                continue
+            if group_total + w < floor:
+                if group_total > floor:
+                    delta = floor - group_total
+                    group_total = floor
+                    reasons.append(f"{delta} {key.split(':',1)[1]} ({name}, floored)")
+                else:
+                    reasons.append(f"0 {key.split(':',1)[1]} ({name}, floor full)")
+                continue
+            group_total += w
+            reasons.append(f"{w} {key.split(':',1)[1]} ({name})")
+        total += group_total
     return total
 
 
@@ -159,7 +185,7 @@ def evaluate(title: str, body: str) -> JobScore:
             s.eligibility += GRAD_ONLY_PENALTY
             s.reasons.append(f"{GRAD_ONLY_PENALTY} grad-only: {pat.pattern}")
             break  # 한 번만 깎고 종료
-    s.negative = _score_flat(text, _NEGATIVE_COMPILED, s.reasons)
+    s.negative = _score_negative_groups(text, _NEGATIVE_GROUPS_COMPILED, s.reasons)
     return s
 
 
