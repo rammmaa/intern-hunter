@@ -7,3 +7,4 @@ data/*.db
 data/*.db-journal
 logs/
 .DS_Store
+.pytest_cache/
