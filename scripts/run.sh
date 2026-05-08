@@ -1,6 +1,32 @@
 #!/bin/bash
 # cron entry point. cron sets minimal env, so venv + cwd 명시 필수.
-set -e
+# 실패 시 디스코드로 짧게 알림 — fallback webhook 우선, BEST 채널 fallback.
+set -uo pipefail
 cd /Users/yoons/projects/intern
+
+LOG="logs/last_run.log"
+mkdir -p logs
+
 source .venv/bin/activate
-python -m intern_hunter.run
+
+# .env 에서 webhook URL 읽기 (마지막 한 번만)
+notify_failure() {
+    local exit_code=$1
+    local hook
+    hook=$(grep -E '^(DISCORD_WEBHOOK_URL|DISCORD_WEBHOOK_BEST)=' .env 2>/dev/null \
+           | grep -v '=$' | head -1 | cut -d= -f2- | tr -d '"')
+    [ -z "$hook" ] && return 0
+    local tail
+    tail=$(tail -c 1500 "$LOG" 2>/dev/null | sed 's/`/\x27/g')
+    local payload
+    payload=$(printf '{"content":"⚠️ intern-hunter 실패 (exit=%s)\\n\\n```\\n%s\\n```"}' \
+              "$exit_code" "$tail")
+    curl -fsS -m 10 -H "Content-Type: application/json" \
+         -d "$payload" "$hook" >/dev/null 2>&1 || true
+}
+
+if ! python -m intern_hunter.run >"$LOG" 2>&1; then
+    exit_code=$?
+    notify_failure "$exit_code"
+    exit "$exit_code"
+fi
