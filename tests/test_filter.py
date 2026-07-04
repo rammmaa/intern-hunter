@@ -84,6 +84,33 @@ def test_robotics_role_scores():
     assert s.fit >= 10
 
 
+# --- 신규 fit 그룹 (포트폴리오 재튜닝) ---
+
+def test_infra_platform_keywords_score_fit():
+    s = evaluate("플랫폼 엔지니어 인턴", "Kubernetes, Terraform, Docker, AWS, ArgoCD 기반 플랫폼")
+    assert s.fit >= 12  # haram_infra_platform cap 16
+
+
+def test_automation_keywords_score_fit():
+    s = evaluate("업무 자동화 인턴", "SAP GUI Scripting, RPA, 업무 자동화 Python")
+    assert s.fit >= 10  # haram_automation cap 12
+
+
+def test_fullstack_keywords_score_fit():
+    s = evaluate("풀스택 인턴", "React Native, Expo, Node.js, TypeScript, PostgreSQL, Redis")
+    assert s.fit >= 12  # haram_fullstack cap 12 (+lang typescript)
+
+
+def test_observability_keywords_score_fit():
+    s = evaluate("SRE 인턴", "Grafana, Prometheus, Loki, OpenTelemetry 관측 모니터링")
+    assert s.fit >= 8  # haram_observability cap 10
+
+
+def test_robotics_nav2_gazebo_score_fit():
+    s = evaluate("자율주행 인턴", "ROS 2, Nav2, Gazebo, TurtleBot, YOLOv8")
+    assert s.fit >= 12  # haram_robotics cap 14
+
+
 # ---------------------------------------------------------------------------
 # Negative — group floor 가 핵심 회귀 포인트
 # ---------------------------------------------------------------------------

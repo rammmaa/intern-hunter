@@ -156,7 +156,7 @@ ROLE_GROUPS = {
     },
 }
 
-# 이력서(Haram CV) 기반 fit 그룹.
+# 이력서 + 현재 당근 인턴 실무 기반 fit 그룹 (2026-07-05 재튜닝).
 FIT_GROUPS = {
     "haram_data": {
         "cap": 25,
@@ -164,7 +164,7 @@ FIT_GROUPS = {
             "en:kafka": 9,
             "en:flink": 9,
             "en:spark": 7,
-            "en:airflow": 7,
+            "en:airflow": 8,          # 현재 실무 반영 (7->8)
             "en:clickhouse": 6,
             "en:duckdb": 6,
             "en:hadoop": 5,
@@ -172,24 +172,67 @@ FIT_GROUPS = {
             "en:data engineer": 10,
             "ko:파이프라인": 5,
             "en:pipeline": 5,
+            "ko:데이터 파이프라인": 6,   # 신규
+            "en:data pipeline": 6,       # 신규
             "ko:스트리밍": 6,
             "en:streaming": 6,
             "en:etl": 6,
             "en:elt": 5,
         },
     },
-    "haram_lang_infra": {
-        "cap": 14,
+    "haram_infra_platform": {   # 신설 — 현재 당근 인턴 실무 (K8s/Terraform)
+        "cap": 16,
         "keywords": {
-            "en:python": 4,
-            "raw:c++": 4,
-            "en:sql": 3,
+            "en:kubernetes": 6,
+            "en:k8s": 6,
+            "en:terraform": 5,
             "en:docker": 4,
             "en:aws": 4,
-            "en:terraform": 4,
-            "en:grafana": 3,
-            "en:prometheus": 3,
+            "en:gcp": 3,
+            "en:helm": 3,
+            "en:argocd": 3,
+            "en:ci/cd": 3,
             "en:github actions": 2,
+        },
+    },
+    "haram_observability": {    # 신설 — Main 02 강점
+        "cap": 10,
+        "keywords": {
+            "en:grafana": 4,
+            "en:prometheus": 4,
+            "en:loki": 4,
+            "en:opentelemetry": 3,
+            "ko:관측": 3,
+            "ko:모니터링": 3,
+            "en:backpressure": 3,
+        },
+    },
+    "haram_automation": {       # 신설 — 프로젝트 3개 테마 (SAP/RPA/운영 자동화)
+        "cap": 12,
+        "keywords": {
+            "ko:업무 자동화": 5,
+            "ko:자동화": 3,
+            "en:automation": 3,
+            "ko:rpa": 4,
+            "en:rpa": 4,
+            "en:sap": 4,
+            "en:sap gui": 4,
+        },
+    },
+    "haram_fullstack": {        # 기존 frontend + backend_adj 통합·확장 (다로링크 스택)
+        "cap": 12,
+        "keywords": {
+            "en:react": 3,
+            "en:next.js": 3,
+            "en:react native": 4,
+            "en:expo": 3,
+            "en:node.js": 4,
+            "en:nestjs": 3,
+            "en:typescript": 3,
+            "en:postgresql": 3,
+            "en:redis": 3,
+            "en:electron": 2,
+            "en:flutter": 2,
         },
     },
     "haram_robotics": {
@@ -197,8 +240,12 @@ FIT_GROUPS = {
         "keywords": {
             "en:ros 2": 7,
             "en:ros2": 7,
+            "en:nav2": 5,       # 신규
+            "en:gazebo": 4,     # 신규
+            "en:turtlebot": 4,  # 신규
             "en:opencv": 5,
             "en:yolo": 5,
+            "en:yolov8": 3,     # 신규
             "ko:로보틱스": 5,
             "en:robotics": 5,
             "ko:컴퓨터비전": 5,
@@ -207,13 +254,13 @@ FIT_GROUPS = {
             "en:autonomous": 5,
         },
     },
-    "haram_frontend": {
+    "haram_lang": {             # 기존 lang_infra 에서 언어만 분리
         "cap": 8,
         "keywords": {
-            "en:react": 3,
-            "en:next.js": 3,
-            "en:electron": 2,
-            "en:flutter": 2,
+            "en:python": 4,
+            "raw:c++": 4,
+            "en:sql": 3,
+            "en:typescript": 3,
         },
     },
     "haram_llm": {
@@ -224,11 +271,13 @@ FIT_GROUPS = {
             "en:prompt engineering": 3,
         },
     },
-    "haram_backend_adj": {
-        "cap": 6,
+    "haram_speech": {           # 신설 — niche (Main 05 음성)
+        "cap": 5,
         "keywords": {
-            "ko:백엔드": 3,
-            "en:backend": 3,
+            "en:praat": 3,
+            "ko:음성 데이터": 3,
+            "en:vot": 2,
+            "en:f0": 2,
         },
     },
 }
