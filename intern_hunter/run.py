@@ -140,7 +140,7 @@ def _route(s, enriched: bool) -> str:
     if s.hard_excluded:
         return "drop"
     strong_role = s.role >= 10
-    if not strong_role and s.role + s.negative < 3:
+    if not strong_role and s.role + s.negative < 2:
         return "drop"
     threshold = BEST_FIT_THRESHOLD_ENRICHED if enriched else BEST_FIT_THRESHOLD_RAW
     if s.fit >= threshold and s.eligibility >= -8:

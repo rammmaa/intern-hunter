@@ -84,6 +84,55 @@ def test_robotics_role_scores():
     assert s.fit >= 10
 
 
+# --- 신규 fit 그룹 (포트폴리오 재튜닝) ---
+
+def test_infra_platform_keywords_score_fit():
+    s = evaluate("플랫폼 엔지니어 인턴", "Kubernetes, Terraform, Docker, AWS, ArgoCD 기반 플랫폼")
+    assert s.fit >= 12  # haram_infra_platform cap 16
+
+
+def test_automation_keywords_score_fit():
+    s = evaluate("업무 자동화 인턴", "SAP GUI Scripting, RPA, 업무 자동화 Python")
+    assert s.fit >= 10  # haram_automation cap 12
+
+
+def test_fullstack_keywords_score_fit():
+    s = evaluate("풀스택 인턴", "React Native, Expo, Node.js, TypeScript, PostgreSQL, Redis")
+    assert s.fit >= 12  # haram_fullstack cap 12 (+lang typescript)
+
+
+def test_observability_keywords_score_fit():
+    s = evaluate("SRE 인턴", "Grafana, Prometheus, Loki, OpenTelemetry 관측 모니터링")
+    assert s.fit >= 8  # haram_observability cap 10
+
+
+def test_robotics_nav2_gazebo_score_fit():
+    s = evaluate("자율주행 인턴", "ROS 2, Nav2, Gazebo, TurtleBot, YOLOv8")
+    assert s.fit >= 12  # haram_robotics cap 14
+
+
+# --- 신규 role 그룹 (인프라/플랫폼/풀스택) ---
+
+def test_platform_engineer_role_scores():
+    s = evaluate("플랫폼 엔지니어 인턴", "데이터 플랫폼, DevOps, SRE, Kubernetes, 인프라 운영")
+    assert s.role >= 10  # infra_platform_role cap 12
+
+
+def test_fullstack_role_scores():
+    s = evaluate("풀스택 인턴", "React Native, Node.js 풀스택 개발")
+    assert s.role >= 6  # fullstack_role cap 8
+
+
+def test_automation_role_scores():
+    s = evaluate("업무 자동화 인턴", "업무 자동화, 업무 효율화 프로젝트")
+    assert s.role >= 6  # automation_role cap 8
+
+
+def test_ax_role_scores():
+    s = evaluate("AX 엔지니어 인턴", "AI 전환, 업무 자동화 프로젝트")
+    assert s.role >= 4  # AX + 자동화 키워드
+
+
 # ---------------------------------------------------------------------------
 # Negative — group floor 가 핵심 회귀 포인트
 # ---------------------------------------------------------------------------
@@ -119,6 +168,28 @@ def test_experiential_intern_strong_penalty():
 
 def _route_for(title: str, body: str, enriched: bool = True) -> str:
     return _route(evaluate(title, body), enriched=enriched)
+
+
+def test_platform_engineer_intern_routes_to_best():
+    title = "플랫폼 엔지니어 인턴"
+    body = (
+        "Kubernetes, Terraform, Airflow, Docker, AWS 기반 데이터 플랫폼 운영. "
+        "Kafka, Flink 파이프라인. 재학생/인턴 채용연계형."
+    )
+    assert _route_for(title, body, enriched=True) == "best"
+
+
+def test_moderate_fullstack_intern_routes_to_general():
+    title = "풀스택 개발 인턴"
+    body = "React Native, Node.js, TypeScript, PostgreSQL. 인턴, 학부생 지원 가능."
+    route = _route_for(title, body, enriched=True)
+    assert route in ("best", "general")  # drop 안 돼야 함
+
+
+def test_automation_intern_routes_to_general():
+    title = "업무 자동화 인턴"
+    body = "AI 전환, 업무 자동화, 업무 효율화. 인턴, 학부생 지원 가능."
+    assert _route_for(title, body, enriched=True) in ("best", "general")  # drop 안 돼야
 
 
 def test_strong_data_engineer_intern_routes_to_best():
