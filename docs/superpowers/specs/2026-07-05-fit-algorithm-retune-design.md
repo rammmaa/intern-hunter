@@ -38,6 +38,7 @@
 
 - `infra_platform_role` 신설 (cap 12): 플랫폼 엔지니어 6, platform engineer 6, 데브옵스 5, devops 5, sre 5, mlops 5, 데이터 플랫폼 6, 인프라 4, kubernetes 4.
 - 기존 `frontend_misc`(cap 6) → `fullstack_role`로 확장: `en:react native`, `en:node.js` 커버 추가 (`ko:풀스택`/`en:full stack` 유지). cap 은 8로 소폭 상향.
+- `automation_role` 신설 (cap 8): AX 중심 — `en:ax` 4, `ko:ai 전환` 4, `ko:업무 자동화` 4, `ko:자동화` 3, `en:automation` 3, `ko:업무 효율화` 3. **sap/rpa 는 ROLE 에 넣지 않음** (사무·절차 자동화 공고 유입 방지 — FIT `haram_automation` 에는 포트폴리오 매칭용으로만 존재). fit 높은 자동화/AX 공고가 role=0 으로 drop 되던 sanity 갭 대응. (구현 중 sanity 확인으로 추가된 항목.)
 
 ### 3. `SEARCH_KEYWORDS` 확장
 

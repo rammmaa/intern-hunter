@@ -245,7 +245,6 @@ FIT_GROUPS = {
             "ko:업무 자동화": 5,
             "ko:자동화": 3,
             "en:automation": 3,
-            "ko:rpa": 4,
             "en:rpa": 4,
             "en:sap": 4,
             "en:sap gui": 4,

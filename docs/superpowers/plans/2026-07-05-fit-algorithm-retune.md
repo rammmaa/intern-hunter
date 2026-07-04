@@ -452,3 +452,7 @@ git commit -m "Update regression expectations for retuned thresholds"
 - **Spec 커버리지:** 섹션1 FIT_GROUPS→Task1, 섹션2 ROLE_GROUPS→Task2, 섹션3 SEARCH_KEYWORDS→Task3, 섹션4 임계값+_route→Task3, 섹션5 negative(변경없음)→해당 없음, 검증→Task4. 전부 매핑됨.
 - **Placeholder 스캔:** 모든 step 에 실제 코드/명령/기대값 포함. TODO 없음.
 - **타입 일관성:** 그룹 이름/키 형식이 filter.py 소비 방식(`_compile`, cap/floor)과 일치. `_route` 시그니처 `_route(s, enriched)` 유지.
+
+## 실행 중 추가 (Task 5, follow-up)
+
+Task 4 sanity 확인에서 fit 높은 자동화/AX 공고가 `ROLE_GROUPS`에 대응 그룹이 없어 role=0 → drop 되는 갭 발견. 사용자 결정으로 `automation_role`(cap 8, AX 중심; sap/rpa 제외) 신설. 상세는 스펙 §2 및 `.superpowers/sdd/task-5-brief.md`. 최종 리뷰 반영으로 FIT `haram_automation`의 중복 `ko:rpa` 제거(=`en:rpa`와 이중 계산 방지).
