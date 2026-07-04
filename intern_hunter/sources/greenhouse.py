@@ -20,9 +20,12 @@ HEADERS = {
     "Accept": "application/json",
 }
 
-# (slug, company_label)
+# (slug, company_label, job_url_template)
+# job_url_template: 공고 딥링크. 당근은 careers.daangn.com 리뉴얼로 job id(gh_jid)가
+# /jobs/role/<id>/ 경로에 그대로 매핑됨. absolute_url(about.daangn.com?gh_jid)은
+# SPA라 딥링크가 안 돼서 이 템플릿을 우선 사용. 템플릿 없으면 absolute_url fallback.
 SITES = [
-    ("daangn", "당근"),
+    ("daangn", "당근", "https://careers.daangn.com/jobs/role/{job_id}/"),
 ]
 
 
@@ -46,9 +49,13 @@ def _fetch_board(slug: str) -> list[dict]:
 
 def search() -> Iterator[tuple[dict, dict]]:
     """Yield (raw_item, site_meta)."""
-    for slug, company in SITES:
+    for slug, company, url_template in SITES:
         for job in _fetch_board(slug):
-            yield job, {"slug": slug, "company": company}
+            yield job, {
+                "slug": slug,
+                "company": company,
+                "job_url_template": url_template,
+            }
 
 
 def normalize(raw: dict, meta: dict) -> dict | None:
@@ -65,6 +72,10 @@ def normalize(raw: dict, meta: dict) -> dict | None:
     office_names = [o.get("name", "") for o in offices if isinstance(o, dict)]
     location = (raw.get("location") or {}).get("name") if isinstance(raw.get("location"), dict) else ""
 
+    # 딥링크 URL: 사이트 템플릿 우선(careers.daangn.com), 없으면 greenhouse absolute_url.
+    url_template = meta.get("job_url_template")
+    url = url_template.format(job_id=job_id) if url_template else (raw.get("absolute_url") or "")
+
     content_text = _strip_html(raw.get("content") or "")
     parts = [
         title,
@@ -80,7 +91,7 @@ def normalize(raw: dict, meta: dict) -> dict | None:
         "source_id": str(job_id),
         "company": meta["company"],
         "title": title,
-        "url": raw.get("absolute_url") or "",
+        "url": url,
         "location": location or " ".join(office_names),
         "posted_at": raw.get("updated_at"),
         "deadline": None,
