@@ -136,6 +136,17 @@ ROLE_GROUPS = {
             "en:kubernetes": 4,
         },
     },
+    "automation_role": {
+        "cap": 8,
+        "keywords": {
+            "en:ax": 4,
+            "ko:ai 전환": 4,
+            "ko:업무 자동화": 4,
+            "ko:자동화": 3,
+            "en:automation": 3,
+            "ko:업무 효율화": 3,
+        },
+    },
     "backend": {
         "cap": 10,
         "keywords": {

@@ -123,6 +123,16 @@ def test_fullstack_role_scores():
     assert s.role >= 6  # fullstack_role cap 8
 
 
+def test_automation_role_scores():
+    s = evaluate("업무 자동화 인턴", "업무 자동화, 업무 효율화 프로젝트")
+    assert s.role >= 6  # automation_role cap 8
+
+
+def test_ax_role_scores():
+    s = evaluate("AX 엔지니어 인턴", "AI 전환, 업무 자동화 프로젝트")
+    assert s.role >= 4  # AX + 자동화 키워드
+
+
 # ---------------------------------------------------------------------------
 # Negative — group floor 가 핵심 회귀 포인트
 # ---------------------------------------------------------------------------
@@ -174,6 +184,12 @@ def test_moderate_fullstack_intern_routes_to_general():
     body = "React Native, Node.js, TypeScript, PostgreSQL. 인턴, 학부생 지원 가능."
     route = _route_for(title, body, enriched=True)
     assert route in ("best", "general")  # drop 안 돼야 함
+
+
+def test_automation_intern_routes_to_general():
+    title = "업무 자동화 인턴"
+    body = "AI 전환, 업무 자동화, 업무 효율화. 인턴, 학부생 지원 가능."
+    assert _route_for(title, body, enriched=True) in ("best", "general")  # drop 안 돼야
 
 
 def test_strong_data_engineer_intern_routes_to_best():
