@@ -117,6 +117,21 @@ ROLE_GROUPS = {
             "en:autonomous": 5,
         },
     },
+    "infra_platform_role": {
+        "cap": 12,
+        "keywords": {
+            "ko:플랫폼 엔지니어": 6,
+            "en:platform engineer": 6,
+            "ko:데이터 플랫폼": 6,
+            "ko:데브옵스": 5,
+            "en:devops": 5,
+            "en:sre": 5,
+            "en:mlops": 5,
+            "ko:인프라": 4,
+            "en:infrastructure": 4,
+            "en:kubernetes": 4,
+        },
+    },
     "backend": {
         "cap": 10,
         "keywords": {
@@ -133,14 +148,16 @@ ROLE_GROUPS = {
             "en:nestjs": 2,
         },
     },
-    "frontend_misc": {
-        "cap": 6,
+    "fullstack_role": {
+        "cap": 8,
         "keywords": {
             "ko:프론트엔드": 3,
             "en:frontend": 3,
             "ko:풀스택": 3,
             "en:full stack": 3,
             "en:full-stack": 3,
+            "en:react native": 3,
+            "en:node.js": 3,
         },
     },
     "general_dev": {

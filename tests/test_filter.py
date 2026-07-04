@@ -111,6 +111,18 @@ def test_robotics_nav2_gazebo_score_fit():
     assert s.fit >= 12  # haram_robotics cap 14
 
 
+# --- 신규 role 그룹 (인프라/플랫폼/풀스택) ---
+
+def test_platform_engineer_role_scores():
+    s = evaluate("플랫폼 엔지니어 인턴", "데이터 플랫폼, DevOps, SRE, Kubernetes, 인프라 운영")
+    assert s.role >= 10  # infra_platform_role cap 12
+
+
+def test_fullstack_role_scores():
+    s = evaluate("풀스택 인턴", "React Native, Node.js 풀스택 개발")
+    assert s.role >= 6  # fullstack_role cap 8
+
+
 # ---------------------------------------------------------------------------
 # Negative — group floor 가 핵심 회귀 포인트
 # ---------------------------------------------------------------------------
