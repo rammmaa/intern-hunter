@@ -2,7 +2,8 @@
 # cron entry point. cron sets minimal env, so venv + cwd 명시 필수.
 # 실패 시 디스코드로 짧게 알림 — fallback webhook 우선, BEST 채널 fallback.
 set -uo pipefail
-cd /Users/yoons/projects/intern
+# repo 루트로 이동 (스크립트 위치 기준 — 경로 하드코딩 버그 방지).
+cd "$(dirname "$0")/.." || exit 1
 
 LOG="logs/last_run.log"
 mkdir -p logs
