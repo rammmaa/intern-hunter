@@ -160,6 +160,22 @@ def _route_for(title: str, body: str, enriched: bool = True) -> str:
     return _route(evaluate(title, body), enriched=enriched)
 
 
+def test_platform_engineer_intern_routes_to_best():
+    title = "플랫폼 엔지니어 인턴"
+    body = (
+        "Kubernetes, Terraform, Airflow, Docker, AWS 기반 데이터 플랫폼 운영. "
+        "Kafka, Flink 파이프라인. 재학생/인턴 채용연계형."
+    )
+    assert _route_for(title, body, enriched=True) == "best"
+
+
+def test_moderate_fullstack_intern_routes_to_general():
+    title = "풀스택 개발 인턴"
+    body = "React Native, Node.js, TypeScript, PostgreSQL. 인턴, 학부생 지원 가능."
+    route = _route_for(title, body, enriched=True)
+    assert route in ("best", "general")  # drop 안 돼야 함
+
+
 def test_strong_data_engineer_intern_routes_to_best():
     title = "[캐시워크] 데이터엔지니어 채용전환형 인턴"
     body = (

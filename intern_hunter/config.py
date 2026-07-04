@@ -11,9 +11,13 @@ SEARCH_KEYWORDS = [
     "인턴",
     "백엔드 인턴",
     "데이터 인턴",
+    "데이터 엔지니어 인턴",
     "AI 인턴",
     "머신러닝 인턴",
     "소프트웨어 엔지니어 인턴",
+    "플랫폼 엔지니어 인턴",
+    "데브옵스 인턴",
+    "풀스택 인턴",
 ]
 
 # ---------------------------------------------------------------------------
@@ -407,13 +411,13 @@ ENRICH_ELIGIBILITY_MIN = 1
 ENRICH_ROLE_MIN = 2
 
 # 알림 임계값
-MIN_ROLE_TO_NOTIFY = 5      # GENERAL 채널 최소 role
+MIN_ROLE_TO_NOTIFY = 4      # GENERAL 채널 최소 role
 NEGATIVE_FLOOR = -5         # negative가 이보다 더 깎이면 BEST 자격 박탈
 
 # fit 임계값은 본문 보강 여부에 따라 다름 (보강된 공고가 같은 점수라도 더 신뢰도 높음 X
 # — 사실 보강된 공고의 fit 점수가 더 높게 나오는 경향이라 둘의 단위가 다름)
-BEST_FIT_THRESHOLD_ENRICHED = 22
-BEST_FIT_THRESHOLD_RAW = 10
+BEST_FIT_THRESHOLD_ENRICHED = 19
+BEST_FIT_THRESHOLD_RAW = 8
 
 # 회사명에 하나라도 포함되면 WATCHLIST 채널로도 알림 (점수 무관)
 WATCHLIST_COMPANIES = [
