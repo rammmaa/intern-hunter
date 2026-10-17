@@ -8,14 +8,18 @@ from .config import (
     ENRICH_ELIGIBILITY_MIN, ENRICH_ROLE_MIN,
     MIN_ROLE_TO_NOTIFY, NEGATIVE_FLOOR,
     BEST_FIT_THRESHOLD_ENRICHED, BEST_FIT_THRESHOLD_RAW,
-    FETCH_FAILED_BACKOFF_DAYS,
+    FETCH_FAILED_BACKOFF_DAYS, WATCHLIST_EXCLUDE_TITLE_PATTERN,
 )
 from .storage import init_db, save_job, get_job
 from .filter import evaluate, is_watchlist
 from .notify import send
-from .sources import wanted, saramin, jobkorea, greeting, greenhouse, _detail
+from .sources import (
+    wanted, saramin, jobkorea, greeting, greenhouse, inthiswork, careers, _detail,
+)
 
 log = logging.getLogger(__name__)
+
+WATCHLIST_EXCLUDE_TITLE = re.compile(WATCHLIST_EXCLUDE_TITLE_PATTERN, re.I)
 
 
 def collect() -> list[dict]:
@@ -70,6 +74,20 @@ def collect() -> list[dict]:
         time.sleep(1)
     except Exception as e:
         log.exception("[greenhouse] failed: %s", e)
+
+    try:
+        log.info("[inthiswork] fetching 신입/인턴 IT개발·데이터분석 posts")
+        for raw in inthiswork.search():
+            add(inthiswork.normalize(raw))
+    except Exception as e:
+        log.exception("[inthiswork] failed: %s", e)
+
+    try:
+        log.info("[careers] fetching company careers sites")
+        for job in careers.search():
+            add(job)
+    except Exception as e:
+        log.exception("[careers] failed: %s", e)
 
     return jobs
 
@@ -198,7 +216,10 @@ def main():
             enriched = True
 
         s = evaluate(job["title"], job["raw_text"])
-        on_watchlist = is_watchlist(job.get("company", ""))
+        on_watchlist = (
+            is_watchlist(job.get("company", ""))
+            and not WATCHLIST_EXCLUDE_TITLE.search(job["title"])
+        )
 
         if s.hard_excluded:
             _fill_score_fields(job, s, "drop", body_status)
