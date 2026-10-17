@@ -138,6 +138,10 @@ def test_de_channel_title_and_body():
     assert _de("[신입] 데이터 엔지니어")
     assert _de("Data Platform Engineer Intern")
     assert _de("빅데이터 플랫폼 개발 신입")
+    assert _de("MLOps Engineer (신입)")
+    assert _de("LLMOps 엔지니어 인턴")
+    assert _de("AIOps Platform Engineer")
+    assert _de("AX Problem Solver (사내 AI 에이전트 · 바이브코딩 인프라 개발) (경력 무관)")
     assert _de("소프트웨어 엔지니어 (신입)",
                "Kafka, Spark, Airflow 기반 데이터 파이프라인 구축 및 ETL 운영")
     assert not _de("백엔드 엔지니어 (신입)", "Kafka 메시지 큐, Spark 사용 경험 우대")

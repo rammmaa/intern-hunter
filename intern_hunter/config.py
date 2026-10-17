@@ -490,7 +490,10 @@ WATCHLIST_COMPANIES = [
 DE_TITLE_PATTERN = (
     r"데이터\s*엔지니어|데이터\s*플랫폼|데이터\s*파이프라인|데이터\s*인프라|빅데이터|"
     r"(?<![a-z])(data\s*engineer(ing)?|data\s*platform|data\s*pipeline|data\s*infra(structure)?|"
-    r"analytics\s*engineer|big\s*data|dataops|etl)(?![a-z])"
+    r"analytics\s*engineer|big\s*data|dataops|etl|"
+    # 데이터 엔지니어 대신 이런 이름으로 올라오는 경우가 많다 (예: 토스뱅크 AIOps Platform Engineer,
+    # 블리츠다이나믹스 AX Problem Solver). problem solver 는 직무가 넓어 노이즈를 감수하고 넣음.
+    r"mlops|llmops|aiops|ml\s*platform|ai\s*platform|ai\s*infra(structure)?|problem\s*solver)(?![a-z])"
 )
 DE_BODY_MIN = 20
 # 제목에 '(경력)' 만 있는 공고(eligibility -5 이하)는 신입이 지원하기 어려워 DE 채널에서도 뺀다.
