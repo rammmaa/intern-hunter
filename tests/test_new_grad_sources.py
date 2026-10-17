@@ -144,7 +144,11 @@ def test_de_channel_title_and_body():
     assert _de("AX Problem Solver (사내 AI 에이전트 · 바이브코딩 인프라 개발) (경력 무관)")
     assert _de("소프트웨어 엔지니어 (신입)",
                "Kafka, Spark, Airflow 기반 데이터 파이프라인 구축 및 ETL 운영")
-    assert not _de("백엔드 엔지니어 (신입)", "Kafka 메시지 큐, Spark 사용 경험 우대")
+    assert _de("백엔드 엔지니어 (신입)", "Kafka 메시지 큐, Spark 사용 경험 우대")  # 넓게 잡음
+    assert not _de("백엔드 엔지니어 (신입)", "Kafka 메시지 큐 사용 경험 우대")
+    assert _de("ML Engineer Intern")
+    assert _de("[신입] 데이터 개발자")
+    assert _de("Platform Engineer (신입)")
     assert not _de("데이터 엔지니어 (경력)")      # 경력 단독 표기
     assert not _de("Data Engineer", "경력 5년 이상")  # hard-exclude
     assert not _de("Retail 담당자")               # 'etl' 이 단어 일부로 걸리면 안 됨

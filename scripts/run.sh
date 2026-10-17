@@ -10,6 +10,11 @@ mkdir -p logs
 
 source .venv/bin/activate
 
+# main 에 push 한 변경이 다음 실행부터 반영되도록 매 실행 전에 당겨 온다.
+# 로컬 수정이 있거나 네트워크가 안 되면 실패해도 기존 코드로 계속 돌린다.
+git pull --ff-only -q >>"$LOG.pull" 2>&1 || echo "git pull failed, running current checkout" >>"$LOG.pull"
+pip install -q -r requirements.txt >>"$LOG.pull" 2>&1 || true
+
 # .env 에서 webhook URL 읽기 (마지막 한 번만)
 notify_failure() {
     local exit_code=$1

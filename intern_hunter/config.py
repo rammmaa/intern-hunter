@@ -484,18 +484,23 @@ WATCHLIST_COMPANIES = [
 ]
 
 # 데이터 엔지니어링 공고 — 점수 라우팅과 별개로 DE 채널에 한 번 더 보낸다.
+# DE 직무명은 회사마다 제각각이라 넓게 잡는다 (놓치는 것보다 섞이는 게 낫다).
 # 제목이 아래 패턴에 맞거나, 본문의 data_engineering role 그룹 점수가 DE_BODY_MIN 이상이면 DE.
-# 본문 기준은 Kafka/BigQuery 를 곁들여 언급하는 백엔드 공고가 걸리지 않을 만큼 높게 잡는다
-# (당근 백엔드 공고가 kafka 8 + 파이프라인 5 + bigquery 4 = 17 로 나옴. 그룹 cap 은 22).
+# 본문 기준은 Kafka + Spark/BigQuery 정도를 함께 쓰는 백엔드 공고까지 들어오게 낮게 잡는다
+# (kafka 8 + bigquery 4 = 12 통과, 단독 kafka 8 은 미달. 그룹 cap 은 22).
 DE_TITLE_PATTERN = (
     r"데이터\s*엔지니어|데이터\s*플랫폼|데이터\s*파이프라인|데이터\s*인프라|빅데이터|"
+    r"데이터\s*개발|데이터\s*아키텍|데이터\s*웨어하우스|데이터\s*레이크|데이터\s*거버넌스|"
+    r"데이터\s*엔지니어링|플랫폼\s*엔지니어|ML\s*엔지니어|머신러닝\s*엔지니어|"
     r"(?<![a-z])(data\s*engineer(ing)?|data\s*platform|data\s*pipeline|data\s*infra(structure)?|"
     r"analytics\s*engineer|big\s*data|dataops|etl|"
     # 데이터 엔지니어 대신 이런 이름으로 올라오는 경우가 많다 (예: 토스뱅크 AIOps Platform Engineer,
     # 블리츠다이나믹스 AX Problem Solver). problem solver 는 직무가 넓어 노이즈를 감수하고 넣음.
-    r"mlops|llmops|aiops|ml\s*platform|ai\s*platform|ai\s*infra(structure)?|problem\s*solver)(?![a-z])"
+    r"mlops|llmops|aiops|ml\s*platform|ai\s*platform|ai\s*infra(structure)?|problem\s*solver|"
+    r"platform\s*engineer|ml\s*engineer|machine\s*learning\s*engineer|data\s*architect|"
+    r"data\s*warehouse|dw|lakehouse|data\s*lake|kafka|spark|flink|airflow|streaming)(?![a-z])"
 )
-DE_BODY_MIN = 20
+DE_BODY_MIN = 12
 # 제목에 '(경력)' 만 있는 공고(eligibility -5 이하)는 신입이 지원하기 어려워 DE 채널에서도 뺀다.
 DE_MIN_ELIGIBILITY = -4
 
