@@ -7,6 +7,7 @@ from .config import (
     GRAD_ONLY_PATTERNS, GRAD_ONLY_PENALTY,
     ROLE_GROUPS, FIT_GROUPS, ELIGIBILITY_KEYWORDS, ELIGIBILITY_NEGATIVE_PATTERNS,
     NEGATIVE_GROUPS, WATCHLIST_COMPANIES, WATCHLIST_COMPANIES_EXACT,
+    DE_TITLE_PATTERN, DE_BODY_MIN, DE_MIN_ELIGIBILITY,
 )
 
 
@@ -187,6 +188,20 @@ def evaluate(title: str, body: str) -> JobScore:
             break  # 한 번만 깎고 종료
     s.negative = _score_negative_groups(text, _NEGATIVE_GROUPS_COMPILED, s.reasons)
     return s
+
+
+_DE_TITLE = re.compile(DE_TITLE_PATTERN, re.I)
+
+
+def is_data_engineering(title: str, body: str, s: "JobScore") -> bool:
+    """DE 채널 대상 여부. 제목 패턴 또는 본문 data_engineering 그룹 점수로 판단."""
+    if s.hard_excluded or s.eligibility < DE_MIN_ELIGIBILITY:
+        return False
+    if _DE_TITLE.search(title or ""):
+        return True
+    text = f"{title}\n{body or ''}"
+    de_group = {"data_engineering": _ROLE_GROUPS_COMPILED["data_engineering"]}
+    return _score_groups(text, de_group, "role", []) >= DE_BODY_MIN
 
 
 def _normalize_company(name: str) -> str:

@@ -24,6 +24,8 @@ SEARCH_KEYWORDS = [
     "신입 데이터 엔지니어",
     "신입 AI 엔지니어",
     "IT 신입사원 공채",
+    "빅데이터 신입",
+    "데이터 플랫폼 신입",
 ]
 
 # ---------------------------------------------------------------------------
@@ -480,6 +482,19 @@ WATCHLIST_COMPANIES = [
     "대한항공",
     "셀트리온",
 ]
+
+# 데이터 엔지니어링 공고 — 점수 라우팅과 별개로 DE 채널에 한 번 더 보낸다.
+# 제목이 아래 패턴에 맞거나, 본문의 data_engineering role 그룹 점수가 DE_BODY_MIN 이상이면 DE.
+# 본문 기준은 Kafka/BigQuery 를 곁들여 언급하는 백엔드 공고가 걸리지 않을 만큼 높게 잡는다
+# (당근 백엔드 공고가 kafka 8 + 파이프라인 5 + bigquery 4 = 17 로 나옴. 그룹 cap 은 22).
+DE_TITLE_PATTERN = (
+    r"데이터\s*엔지니어|데이터\s*플랫폼|데이터\s*파이프라인|데이터\s*인프라|빅데이터|"
+    r"(?<![a-z])(data\s*engineer(ing)?|data\s*platform|data\s*pipeline|data\s*infra(structure)?|"
+    r"analytics\s*engineer|big\s*data|dataops|etl)(?![a-z])"
+)
+DE_BODY_MIN = 20
+# 제목에 '(경력)' 만 있는 공고(eligibility -5 이하)는 신입이 지원하기 어려워 DE 채널에서도 뺀다.
+DE_MIN_ELIGIBILITY = -4
 
 # 짧거나 계열사 이름의 앞부분이라 부분 일치로 넣으면 안 되는 회사. 회사명 전체가 같을 때만.
 # 예: 'kt' 는 'kt is'·'kt ds'·'market' 에, '포스코' 는 포스코 계열사 전부에 걸린다.
