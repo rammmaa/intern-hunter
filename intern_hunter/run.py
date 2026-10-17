@@ -217,7 +217,7 @@ def main():
 
         s = evaluate(job["title"], job["raw_text"])
         on_watchlist = (
-            is_watchlist(job.get("company", ""))
+            is_watchlist(job.get("company") or job["title"])
             and not WATCHLIST_EXCLUDE_TITLE.search(job["title"])
         )
 

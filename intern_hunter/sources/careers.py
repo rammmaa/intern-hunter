@@ -1,4 +1,4 @@
-"""회사 채용 사이트 직접 폴링 — 카카오 / 네이버 / 토스 / 우아한형제들.
+"""회사 채용 사이트 직접 폴링 — 카카오 / 네이버 / 토스 / 우아한형제들 / 현대자동차.
 
 모두 채용 페이지가 내부적으로 쓰는 공개 JSON 을 그대로 읽는다 (로그인 불필요).
 이 회사들은 WATCHLIST 라 점수와 무관하게 알림이 가므로, 경력 공고까지 넣으면
@@ -165,11 +165,55 @@ def _woowa() -> Iterator[dict]:
         }
 
 
+# ---------------------------------------------------------------------------
+# 현대자동차 — talent.hyundai.com
+# 목록 페이지는 NetFunnel 대기열을 거치지만 목록 API 자체는 토큰 없이 열려 있음.
+# 장학인턴·신입 공채는 경력/계약직이 아닌 채용 구분(channelCodeNm)으로 올라온다.
+# ---------------------------------------------------------------------------
+
+_HYUNDAI_SKIP_CHANNELS = {"계약직"}
+_HYUNDAI_SKIP_TITLE = re.compile(r"촉탁|아르바이트")
+
+
+def _hyundai() -> Iterator[dict]:
+    url = "https://talent.hyundai.com/api/rec/AP-HM-FO-02700"
+    params = {
+        "hgrCd": 1, "lang": "ko", "page": 1, "pageblock": 200,
+        "searchFieldList": "", "searchOccupList": "", "searchPlaceList": "",
+        "searchSectorList": "", "searchText": "", "jdSec": "", "srcOrd": "", "intnsvYn": "",
+    }
+    r = requests.get(url, params=params, headers={**HEADERS, "X-HKMC-SERVICE": "HM"}, timeout=20)
+    r.raise_for_status()
+    for j in (r.json().get("data") or {}).get("list") or []:
+        title = j.get("recuNoticeNm") or ""
+        channel = j.get("channelCodeNm") or ""  # 경력 / 계약직 / 신입 / 인턴 / 기타 ...
+        if channel in _HYUNDAI_SKIP_CHANNELS or _HYUNDAI_SKIP_TITLE.search(title):
+            continue
+        if channel == "경력" and not _is_entry(title):
+            continue
+        yy, cls, typ = j.get("recuYy"), j.get("recuCls"), j.get("recuType")
+        end = j.get("applyEndDt") or ""
+        yield {
+            "source": "careers:hyundai",
+            "source_id": f"{yy}-{typ}-{cls}",
+            "company": "현대자동차",
+            "title": title,
+            "url": f"https://talent.hyundai.com/apply/applyView.hc?recuYy={yy}&recuCls={cls}&recuType={typ}",
+            "location": j.get("workPlaceCodeNm") or "",
+            "posted_at": j.get("applyStartDt"),
+            "deadline": f"{end[:4]}-{end[4:6]}-{end[6:8]}" if len(end) == 8 else None,
+            "raw_text": "\n".join(p for p in [
+                title, "현대자동차", channel, j.get("secCodeNm") or "", j.get("fldCodeNm") or "",
+            ] if p),
+        }
+
+
 SITES = {
     "kakao": _kakao,
     "naver": _naver,
     "toss": _toss,
     "woowa": _woowa,
+    "hyundai": _hyundai,
 }
 
 

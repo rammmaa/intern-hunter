@@ -459,6 +459,14 @@ WATCHLIST_COMPANIES = [
     "라이드플럭스", "rideflux",
     "크래프톤", "krafton",
     "몰로코", "moloco",
+    # 대기업 공채 — 그룹 핵심 회사만. 계열사(현대해상, 현대차증권 등)가 같이 걸리지 않게
+    # '현대'·'SK' 같은 그룹명 단독은 넣지 않는다.
+    "삼성전자", "samsung electronics", "삼성sds", "samsung sds",
+    "sk하이닉스", "sk hynix", "sk텔레콤", "sk telecom", "sk이노베이션", "sk innovation",
+    "sk주식회사", "sk(주)", "sk inc",
+    "현대자동차", "hyundai motor", "기아", "현대모비스", "현대오토에버",
+    "lg전자", "lg electronics", "lg에너지솔루션", "lg화학", "lg cns", "lg ai연구원",
+    "한화에어로스페이스", "한화시스템",
 ]
 
 # watchlist 회사라도 제목이 이 직군이면 점수 무관 알림은 안 보냄 (점수 라우팅은 그대로).

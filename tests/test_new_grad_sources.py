@@ -74,3 +74,43 @@ def test_watchlist_exclude_sales_and_logistics_titles():
     assert WATCHLIST_EXCLUDE_TITLE.search("KR Retail Sales Internship")
     assert not WATCHLIST_EXCLUDE_TITLE.search("Risk Team Assistant (Internship)")
     assert not WATCHLIST_EXCLUDE_TITLE.search("[네이버웹툰] IP 사업 운영 담당 (계약직)")
+
+
+def _hyundai_item(title, channel, cls):
+    return {"recuNoticeNm": title, "channelCodeNm": channel, "recuYy": "2026",
+            "recuCls": cls, "recuType": "N1", "applyEndDt": "20261031",
+            "secCodeNm": "R&D", "fldCodeNm": "SW"}
+
+
+def test_hyundai_keeps_scholarship_intern_drops_contract(monkeypatch):
+    items = [
+        _hyundai_item("2026 하반기 현대자동차 장학인턴 모집", "인턴", 1),
+        _hyundai_item("[R&D] 신입 연구원 채용", "신입", 2),
+        _hyundai_item("[계약직] 고양하이테크센터 드라이버", "계약직", 3),
+        _hyundai_item("2026년 울산공장 촉탁계약직(기간제) 상시 채용", "기타", 4),
+        _hyundai_item("[ICT] Backend Developer", "경력", 5),
+    ]
+
+    class _Resp:
+        def raise_for_status(self):
+            pass
+
+        def json(self):
+            return {"data": {"list": items}}
+
+    monkeypatch.setattr(careers.requests, "get", lambda *a, **k: _Resp())
+    jobs = list(careers._hyundai())
+    assert [j["title"] for j in jobs] == [
+        "2026 하반기 현대자동차 장학인턴 모집", "[R&D] 신입 연구원 채용",
+    ]
+    assert jobs[0]["deadline"] == "2026-10-31"
+    assert "recuCls=1" in jobs[0]["url"]
+
+
+def test_watchlist_core_companies_only():
+    from intern_hunter.filter import is_watchlist
+    assert is_watchlist("2026년 하반기 SK이노베이션계열 신입사원 채용")  # 제목 매칭
+    assert is_watchlist("현대자동차")
+    assert not is_watchlist("현대해상")
+    assert not is_watchlist("현대차증권")
+    assert not is_watchlist("한화생명")
