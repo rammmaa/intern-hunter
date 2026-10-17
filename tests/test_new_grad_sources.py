@@ -1,0 +1,76 @@
+"""하반기 공채용 소스 — 인디스워크 normalize, 회사 채용 사이트 신입 판별,
+Greenhouse 신입 전용 보드의 watchlist 우회 마커."""
+from intern_hunter.filter import evaluate
+from intern_hunter.run import _route
+from intern_hunter.sources import careers, greenhouse, inthiswork
+
+
+def _post(title, content, tags=(191700187,)):
+    return {
+        "id": 407193,
+        "date": "2026-10-14T12:53:07",
+        "link": "https://inthiswork.com/archives/407193",
+        "title": {"rendered": title},
+        "content": {"rendered": content},
+        "tags": list(tags),
+    }
+
+
+def test_inthiswork_url_points_to_company_apply_link():
+    raw = _post(
+        "2026년 하반기 SK이노베이션계열 신입사원 채용",
+        '<img src="https://i0.wp.com/x.png"><a href="https://www.skcareers.com/Recruit/Detail/R262183">지원하러 가기</a>',
+    )
+    job = inthiswork.normalize(raw)
+    assert job["url"] == "https://www.skcareers.com/Recruit/Detail/R262183"
+    assert job["company"] == ""  # 구분자 없는 제목
+
+
+def test_inthiswork_splits_company_and_parses_deadline():
+    raw = _post(
+        "교원그룹｜[IT지원실] AI 플랫폼 개발 담당자 모집 (신입)",
+        "<p>2026.10.25 마감</p><p>" + "LLM, RAG 활용 AI Agent 개발 " * 20 + "</p>"
+        '<a href="https://kyowon.ninehire.site/job_posting/jSiNzfb9">지원하러 가기</a>',
+    )
+    job = inthiswork.normalize(raw)
+    assert job["company"] == "교원그룹"
+    assert job["title"] == "[IT지원실] AI 플랫폼 개발 담당자 모집 (신입)"
+    assert job["deadline"] == "2026-10-25"
+
+
+def test_inthiswork_poster_post_routes_general_by_tag():
+    """본문 없는 공채 포스터는 IT개발 태그를 근거로 GENERAL 에 올라가야."""
+    raw = _post(
+        "2026년 하반기 SK이노베이션계열 신입사원 채용",
+        '<a href="https://www.skcareers.com/Recruit/Detail/R262183">지원하러 가기</a>',
+    )
+    job = inthiswork.normalize(raw)
+    s = evaluate(job["title"], job["raw_text"])
+    assert _route(s, enriched=True) == "general"
+
+
+def test_inthiswork_tag_ignored_when_body_present():
+    """본문 있는 공고는 태그로 role 을 올리지 않음 (IT개발 태그 붙은 마케터 공고 방지)."""
+    raw = _post(
+        "매드업｜글로벌 퍼포먼스 마케터(AE)",
+        "<p>" + "광고 캠페인 운영과 리포팅을 담당합니다. " * 20 + "</p>",
+    )
+    job = inthiswork.normalize(raw)
+    assert "IT개발" not in job["raw_text"]
+
+
+def test_careers_entry_title_detection():
+    assert careers._is_entry("LLM Research Engineer (Pre-training) (신입/경력)")
+    assert careers._is_entry("Software Engineer Intern (3 months)")
+    assert careers._is_entry("2026 하반기 신입 공채")
+    assert not careers._is_entry("Data Scientist (경력)")
+    assert not careers._is_entry("Internal Auditor (IT)")  # 'intern' 부분 매칭 금지
+
+
+def test_watchlist_exclude_sales_and_logistics_titles():
+    from intern_hunter.run import WATCHLIST_EXCLUDE_TITLE
+    assert WATCHLIST_EXCLUDE_TITLE.search("[쿠팡로지스틱스서비스] 물류 차량 운영기획 담당자 (신입 가능)")
+    assert WATCHLIST_EXCLUDE_TITLE.search("배민 영업(신규업주/전국)")
+    assert WATCHLIST_EXCLUDE_TITLE.search("KR Retail Sales Internship")
+    assert not WATCHLIST_EXCLUDE_TITLE.search("Risk Team Assistant (Internship)")
+    assert not WATCHLIST_EXCLUDE_TITLE.search("[네이버웹툰] IP 사업 운영 담당 (계약직)")

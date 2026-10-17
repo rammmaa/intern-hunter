@@ -28,6 +28,16 @@ SITES = [
     ("daangn", "당근", "https://careers.daangn.com/jobs/role/{job_id}/"),
 ]
 
+# 신입/인턴 공고만 받는 보드: (slug, company_label, location_pattern).
+# 경력 공고가 대부분이라 제목에 신입/인턴 표기가 있는 것만 받는다.
+# location_pattern 은 해외 오피스 공고(쿠팡 타이베이 등)를 거르는 용도, None 이면 전부.
+ENTRY_ONLY_SITES = [
+    ("coupang", "쿠팡", r"korea|seoul|서울"),
+    ("krafton", "크래프톤", r"korea|seoul|서울|성남|pangyo"),
+    ("moloco", "몰로코", r"korea|seoul|서울"),
+    ("sendbird", "센드버드", r"korea|seoul|서울"),
+]
+
 
 def _strip_html(html: str) -> str:
     text = re.sub(r"<[^>]+>", " ", html or "")
@@ -56,6 +66,16 @@ def search() -> Iterator[tuple[dict, dict]]:
                 "company": company,
                 "job_url_template": url_template,
             }
+
+    from .careers import _is_entry
+    for slug, company, loc_pattern in ENTRY_ONLY_SITES:
+        for job in _fetch_board(slug):
+            location = (job.get("location") or {}).get("name") or ""
+            if loc_pattern and not re.search(loc_pattern, location, re.I):
+                continue
+            if not _is_entry(job.get("title") or ""):
+                continue
+            yield job, {"slug": slug, "company": company}
 
 
 def normalize(raw: dict, meta: dict) -> dict | None:
