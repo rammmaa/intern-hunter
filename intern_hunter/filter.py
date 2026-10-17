@@ -6,7 +6,7 @@ from .config import (
     HARD_EXCLUDE_PATTERNS, HARD_EXCLUDE_SCORE,
     GRAD_ONLY_PATTERNS, GRAD_ONLY_PENALTY,
     ROLE_GROUPS, FIT_GROUPS, ELIGIBILITY_KEYWORDS, ELIGIBILITY_NEGATIVE_PATTERNS,
-    NEGATIVE_GROUPS, WATCHLIST_COMPANIES,
+    NEGATIVE_GROUPS, WATCHLIST_COMPANIES, WATCHLIST_COMPANIES_EXACT,
 )
 
 
@@ -189,10 +189,19 @@ def evaluate(title: str, body: str) -> JobScore:
     return s
 
 
+def _normalize_company(name: str) -> str:
+    return re.sub(r"\(주\)|㈜|주식회사|\s+", "", name.lower())
+
+
+_WATCHLIST_EXACT = {_normalize_company(n) for n in WATCHLIST_COMPANIES_EXACT}
+
+
 def is_watchlist(company: str) -> bool:
     if not company:
         return False
     c = company.lower()
+    if _normalize_company(company) in _WATCHLIST_EXACT:
+        return True
     return any(name.lower() in c for name in WATCHLIST_COMPANIES)
 
 
