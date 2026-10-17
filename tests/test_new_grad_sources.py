@@ -127,3 +127,28 @@ def test_watchlist_exact_match_names():
     assert not is_watchlist("포스코인터내셔널")
     assert not is_watchlist("마켓컬리")  # 'kt' 부분 매칭 금지
     assert is_watchlist("포스코DX")  # 핵심 IT 계열은 부분 일치 목록에 따로 있음
+
+
+def _de(title, body=""):
+    from intern_hunter.filter import is_data_engineering
+    return is_data_engineering(title, body, evaluate(title, body))
+
+
+def test_de_channel_title_and_body():
+    assert _de("[신입] 데이터 엔지니어")
+    assert _de("Data Platform Engineer Intern")
+    assert _de("빅데이터 플랫폼 개발 신입")
+    assert _de("소프트웨어 엔지니어 (신입)",
+               "Kafka, Spark, Airflow 기반 데이터 파이프라인 구축 및 ETL 운영")
+    assert not _de("백엔드 엔지니어 (신입)", "Kafka 메시지 큐, Spark 사용 경험 우대")
+    assert not _de("데이터 엔지니어 (경력)")      # 경력 단독 표기
+    assert not _de("Data Engineer", "경력 5년 이상")  # hard-exclude
+    assert not _de("Retail 담당자")               # 'etl' 이 단어 일부로 걸리면 안 됨
+
+
+def test_de_channel_does_not_fall_back(monkeypatch):
+    from intern_hunter import notify
+    monkeypatch.setitem(notify.WEBHOOKS, "de", None)
+    monkeypatch.setattr(notify, "FALLBACK", "https://example.invalid/hook")
+    assert notify._resolve_webhook("de") is None
+    assert notify._resolve_webhook("general") == "https://example.invalid/hook"

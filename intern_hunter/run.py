@@ -11,7 +11,7 @@ from .config import (
     FETCH_FAILED_BACKOFF_DAYS, WATCHLIST_EXCLUDE_TITLE_PATTERN,
 )
 from .storage import init_db, save_job, get_job
-from .filter import evaluate, is_watchlist
+from .filter import evaluate, is_watchlist, is_data_engineering
 from .notify import send
 from .sources import (
     wanted, saramin, jobkorea, greeting, greenhouse, inthiswork, careers, _detail,
@@ -197,7 +197,7 @@ def main():
 
     new_count = 0
     enriched_count = 0
-    counts = {"best": 0, "general": 0, "watchlist": 0, "drop": 0}
+    counts = {"best": 0, "general": 0, "watchlist": 0, "drop": 0, "de": 0}
 
     for job in jobs:
         existing = get_job(job["source"], job["source_id"])
@@ -274,7 +274,17 @@ def main():
             counts["drop"] += 1
             continue
 
-        # 알림 채널 결정 — 한 공고당 한 번만 보낸다.
+        # DE 채널은 아래 채널 결정과 별개로 덧붙여 보내는 모음 채널.
+        # 점수상 drop 인 공고도 DE 면 여기서는 보낸다.
+        if is_data_engineering(job["title"], job["raw_text"], s):
+            send(
+                job, s.reasons, channel="de",
+                fit=s.fit, fit_matched=s.fit_matched,
+            )
+            counts["de"] += 1
+            time.sleep(0.5)
+
+        # 알림 채널 결정 — 한 공고당 한 번만 보낸다 (DE 채널 제외).
         # watchlist 회사인데 점수도 best/general 이면 점수 높은 채널 우선
         # (어차피 회사명이 임베드에 보이므로 watchlist 채널까지 갈 필요 없음).
         # 점수가 drop 이지만 watchlist 회사면 watchlist 로 알림 — 관심회사 공고는
@@ -295,9 +305,10 @@ def main():
         time.sleep(0.5)
 
     log.info(
-        "done: new=%d enriched=%d best=%d general=%d watchlist=%d drop=%d",
+        "done: new=%d enriched=%d best=%d general=%d watchlist=%d drop=%d de=%d",
         new_count, enriched_count,
         counts["best"], counts["general"], counts["watchlist"], counts["drop"],
+        counts["de"],
     )
 
 

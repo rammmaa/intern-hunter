@@ -72,6 +72,8 @@ intern_hunter/
 - `fit >= BEST_FIT_THRESHOLD` 이고 `eligibility >= -8` → **BEST**
 - `role >= MIN_ROLE_TO_NOTIFY` 이고 `eligibility >= 0` → **GENERAL**
 - 회사명이 `WATCHLIST_COMPANIES` 매칭 → **WATCHLIST** (점수 무관, 위 라우팅과 별개로 추가 알림)
+- 제목이 `DE_TITLE_PATTERN` 에 맞거나 본문 data_engineering 점수가 `DE_BODY_MIN` 이상 → **DE** 채널에
+  한 번 더 (위 채널과 중복 허용, `DISCORD_WEBHOOK_DE` 없으면 건너뜀)
 
 `BEST_FIT_THRESHOLD` 는 본문 보강 여부에 따라 다름 (raw=10, enriched=22).
 같은 점수라도 본문 fetch 후의 fit은 단위가 다르기 때문.

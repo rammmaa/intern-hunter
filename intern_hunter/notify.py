@@ -11,7 +11,11 @@ WEBHOOKS = {
     "best": os.getenv("DISCORD_WEBHOOK_BEST"),
     "general": os.getenv("DISCORD_WEBHOOK_GENERAL"),
     "watchlist": os.getenv("DISCORD_WEBHOOK_WATCHLIST"),
+    "de": os.getenv("DISCORD_WEBHOOK_DE"),
 }
+# 이 채널들은 다른 채널 알림에 덧붙여 한 번 더 보내는 모음 채널이라, webhook 이 없으면
+# fallback 으로 보내지 않고 건너뛴다 (fallback 채널에 같은 공고가 두 번 오는 것 방지).
+_NO_FALLBACK = {"de"}
 FALLBACK = os.getenv("DISCORD_WEBHOOK_URL")
 
 log = logging.getLogger(__name__)
@@ -21,11 +25,13 @@ _COLOR = {
     "best": 0xF1C40F,
     "general": 0x95A5A6,
     "watchlist": 0x9B59B6,
+    "de": 0x3498DB,
 }
 _LABEL = {
     "best": "🥇 BEST",
     "general": "📋 일반",
     "watchlist": "⭐ 관심회사",
+    "de": "🛢️ 데이터 엔지니어링",
 }
 
 
@@ -34,6 +40,8 @@ def _sanitize(text: str, limit: int) -> str:
 
 
 def _resolve_webhook(channel: str) -> str | None:
+    if channel in _NO_FALLBACK:
+        return WEBHOOKS.get(channel)
     return WEBHOOKS.get(channel) or FALLBACK
 
 
