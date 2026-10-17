@@ -114,3 +114,16 @@ def test_watchlist_core_companies_only():
     assert not is_watchlist("현대해상")
     assert not is_watchlist("현대차증권")
     assert not is_watchlist("한화생명")
+
+
+def test_watchlist_exact_match_names():
+    from intern_hunter.filter import is_watchlist
+    assert is_watchlist("KT")
+    assert is_watchlist("(주)케이티")
+    assert is_watchlist("포스코")
+    assert is_watchlist("Amazon")
+    assert not is_watchlist("kt is")
+    assert not is_watchlist("kt ds")
+    assert not is_watchlist("포스코인터내셔널")
+    assert not is_watchlist("마켓컬리")  # 'kt' 부분 매칭 금지
+    assert is_watchlist("포스코DX")  # 핵심 IT 계열은 부분 일치 목록에 따로 있음
