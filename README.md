@@ -2,6 +2,9 @@
 
 공고 수집 + 필터링 + 디스코드 알림 반자동 시스템. 개인용.
 
+청년 주거 공고 알림은 별도 모듈 `python -m housing_hunter.run`으로 실행한다.
+[설정·수집 범위·제한·cron 안내](docs/housing.md)를 참고한다.
+
 ## 동작
 
 1. 5개 소스에서 공고를 긁어온다 (Wanted / Saramin / Jobkorea / Greeting / Greenhouse).
